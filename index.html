@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wetter Zitadelle Spandau</title>
+<style>
+  :root {
+    --sky-blue: #0072CE;
+    --sky-deep: #0a3d6e;
+    --sun-orange: #FF6A13;
+    --leaf-green: #00843D;
+    --card-bg: rgba(255,255,255,0.94);
+    --text-dark: #1a1a1a;
+    --muted: #6a6f75;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: var(--text-dark);
+    background: linear-gradient(160deg, var(--sky-deep) 0%, var(--sky-blue) 55%, #59b0ff 100%);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    color: #fff;
+    margin-bottom: 24px;
+    padding: 20px 10px;
+  }
+
+  header .badge {
+    display: inline-block;
+    background: #fff;
+    color: var(--sky-deep);
+    font-weight: 800;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 2.2rem;
+    font-weight: 800;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+
+  header p {
+    margin: 6px 0 0;
+    opacity: 0.9;
+    font-size: 1rem;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    backdrop-filter: blur(6px);
+  }
+
+  .card h2 {
+    margin-top: 0;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--sky-blue);
+    border-bottom: 3px solid var(--sun-orange);
+    display: inline-block;
+    padding-bottom: 4px;
+  }
+
+  .loading {
+    text-align: center;
+    color: #888;
+    padding: 20px;
+  }
+
+  /* Today */
+  .today-current {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .today-current .icon { font-size: 3.4rem; }
+  .today-current .temp { font-size: 3rem; font-weight: 800; color: var(--sun-orange); }
+
+  .weather-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .weather-grid .item {
+    background: #f4f4f8;
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+
+  .weather-grid .item .label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .weather-grid .item .val {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .hourly-strip {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 12px 2px 4px;
+    margin-top: 10px;
+  }
+
+  .hourly-strip .hour {
+    flex: 0 0 auto;
+    text-align: center;
+    background: #f4f4f8;
+    border-radius: 10px;
+    padding: 10px 12px;
+    min-width: 64px;
+  }
+
+  .hourly-strip .hour .t { font-size: 0.78rem; color: var(--muted); }
+  .hourly-strip .hour .ic { font-size: 1.4rem; margin: 4px 0; }
+  .hourly-strip .hour .v { font-weight: 700; }
+  .hourly-strip .hour .p { font-size: 0.72rem; color: var(--sky-blue); margin-top: 2px; }
+
+  /* 3-day */
+  .day-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+  }
+
+  .day-card {
+    background: #f4f4f8;
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .day-card .dname { font-weight: 700; text-transform: capitalize; margin-bottom: 6px; }
+  .day-card .dic { font-size: 2.2rem; margin: 4px 0; }
+  .day-card .drange { font-size: 1rem; font-weight: 600; }
+  .day-card .drange .max { color: var(--sun-orange); }
+  .day-card .drange .min { color: var(--sky-blue); }
+  .day-card .dprec { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+
+  /* 14-day table */
+  table.forecast14 {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  table.forecast14 th, table.forecast14 td {
+    padding: 8px 10px;
+    text-align: center;
+    border-bottom: 1px solid #e0e0e0;
+    white-space: nowrap;
+  }
+
+  table.forecast14 th {
+    background: var(--sky-blue);
+    color: #fff;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+    position: sticky;
+    top: 0;
+  }
+
+  table.forecast14 td:first-child, table.forecast14 th:first-child {
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .table-scroll { overflow-x: auto; }
+
+  .max-t { color: var(--sun-orange); font-weight: 700; }
+  .min-t { color: var(--sky-blue); font-weight: 700; }
+
+  /* Water temperature */
+  .water-current {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .water-current .wtemp {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: var(--leaf-green);
+  }
+
+  .water-current .wmeta {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .water-chart-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  svg.water-chart { display: block; width: 100%; height: auto; }
+
+  .water-note {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  footer {
+    text-align: center;
+    color: #fff;
+    opacity: 0.8;
+    font-size: 0.8rem;
+    margin-top: 10px;
+    padding-bottom: 20px;
+  }
+
+  footer a { color: #fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">Live-Vorhersage</div>
+    <h1>🏰 Wetter Zitadelle Spandau</h1>
+    <p>Berlin-Spandau · 52,54° N, 13,21° O</p>
+  </header>
+
+  <div class="card" id="today-card">
+    <h2>Heute</h2>
+    <div id="today-content" class="loading">Lade aktuelles Wetter…</div>
+  </div>
+
+  <div class="card" id="days3-card">
+    <h2>3-Tage-Vorhersage</h2>
+    <div id="days3-content" class="loading">Lade Vorhersage…</div>
+  </div>
+
+  <div class="card" id="days14-card">
+    <h2>14-Tage-Vorhersage</h2>
+    <div id="days14-content" class="loading">Lade Vorhersage…</div>
+  </div>
+
+  <div class="card" id="water-card">
+    <h2>Wassertemperatur Havel</h2>
+    <div id="water-content" class="loading">Lade Wassertemperatur…</div>
+  </div>
+
+  <footer>
+    Wetterdaten von <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> ·
+    Wassertemperatur (Havel, Pegel Potsdam) von <a href="https://www.pegelonline.wsv.de/" target="_blank" rel="noopener">PEGELONLINE (WSV)</a> ·
+    Standortdaten von OpenStreetMap
+  </footer>
+</div>
+
+<script>
+const LAT = 52.5410, LON = 13.2127;
+const TZ = "Europe/Berlin";
+// Nächste PEGELONLINE-Station mit Wassertemperatur-Messung auf der Havel (ca. 17 km südwestlich, Potsdamer Havel)
+const WATER_STATION_UUID = "5e10e1e7-9115-4bd7-ad57-e2062f516891";
+const WATER_STATION_NAME = "Potsdam";
+
+const weatherCodeIcons = {
+  0: "☀️", 1: "🌤️", 2: "⛅", 3: "☁️",
+  45: "🌫️", 48: "🌫️",
+  51: "🌦️", 53: "🌦️", 55: "🌧️",
+  56: "🌧️", 57: "🌧️",
+  61: "🌧️", 63: "🌧️", 65: "🌧️",
+  66: "🌧️", 67: "🌧️",
+  71: "🌨️", 73: "🌨️", 75: "❄️", 77: "❄️",
+  80: "🌦️", 81: "🌧️", 82: "⛈️",
+  85: "🌨️", 86: "❄️",
+  95: "⛈️", 96: "⛈️", 99: "⛈️"
+};
+const weatherCodeLabels = {
+  0: "Klarer Himmel", 1: "Überwiegend klar", 2: "Teilweise bewölkt", 3: "Bedeckt",
+  45: "Nebel", 48: "Reifnebel",
+  51: "Leichter Nieselregen", 53: "Nieselregen", 55: "Starker Nieselregen",
+  56: "Gefrierender Niesel", 57: "Gefrierender Niesel",
+  61: "Leichter Regen", 63: "Regen", 65: "Starker Regen",
+  66: "Gefrierender Regen", 67: "Gefrierender Regen",
+  71: "Leichter Schneefall", 73: "Schneefall", 75: "Starker Schneefall", 77: "Schneegriesel",
+  80: "Regenschauer", 81: "Regenschauer", 82: "Starke Regenschauer",
+  85: "Schneeschauer", 86: "Starke Schneeschauer",
+  95: "Gewitter", 96: "Gewitter mit Hagel", 99: "Starkes Gewitter mit Hagel"
+};
+function iconFor(code) { return weatherCodeIcons[code] ?? "🌡️"; }
+function labelFor(code) { return weatherCodeLabels[code] ?? ""; }
+
+async function loadWeather() {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
+    `&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weathercode,windspeed_10m` +
+    `&hourly=temperature_2m,precipitation_probability,weathercode` +
+    `&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,windspeed_10m_max,sunrise,sunset` +
+    `&timezone=${encodeURIComponent(TZ)}&forecast_days=16`;
+
+  const res = await fetch(url);
+  const data = await res.json();
+
+  renderToday(data);
+  render3Days(data);
+  render14Days(data);
+}
+
+function renderToday(data) {
+  const cur = data.current;
+  const todayIdx = 0;
+
+  const currentHtml = `
+    <div class="today-current">
+      <div class="icon">${iconFor(cur.weathercode)}</div>
+      <div class="temp">${Math.round(cur.temperature_2m)}°C</div>
+      <div>
+        <div style="font-weight:600">${labelFor(cur.weathercode)}</div>
+        <div>Gefühlt: ${Math.round(cur.apparent_temperature)}°C</div>
+      </div>
+    </div>
+    <div class="weather-grid">
+      <div class="item"><div class="label">Luftfeuchte</div><div class="val">${cur.relative_humidity_2m}%</div></div>
+      <div class="item"><div class="label">Wind</div><div class="val">${Math.round(cur.windspeed_10m)} km/h</div></div>
+      <div class="item"><div class="label">Niederschlag</div><div class="val">${cur.precipitation} mm</div></div>
+      <div class="item"><div class="label">Max / Min</div><div class="val"><span class="max-t">${Math.round(data.daily.temperature_2m_max[todayIdx])}°</span> / <span class="min-t">${Math.round(data.daily.temperature_2m_min[todayIdx])}°</span></div></div>
+    </div>
+  `;
+
+  // Stündliche Übersicht für die nächsten 24h ab jetzt
+  const now = new Date();
+  const hourlyTimes = data.hourly.time.map(t => new Date(t));
+  let startIdx = hourlyTimes.findIndex(t => t >= now);
+  if (startIdx < 0) startIdx = 0;
+
+  let hourHtml = "";
+  for (let i = startIdx; i < Math.min(startIdx + 12, hourlyTimes.length); i++) {
+    const t = hourlyTimes[i];
+    const hh = String(t.getHours()).padStart(2, '0');
+    const temp = Math.round(data.hourly.temperature_2m[i]);
+    const prob = data.hourly.precipitation_probability[i];
+    const code = data.hourly.weathercode[i];
+    hourHtml += `
+      <div class="hour">
+        <div class="t">${hh} Uhr</div>
+        <div class="ic">${iconFor(code)}</div>
+        <div class="v">${temp}°</div>
+        <div class="p">💧 ${prob}%</div>
+      </div>
+    `;
+  }
+
+  document.getElementById('today-content').innerHTML = currentHtml + `<div class="hourly-strip">${hourHtml}</div>`;
+}
+
+function render3Days(data) {
+  let html = '<div class="day-cards">';
+  for (let i = 0; i < 3; i++) {
+    const d = new Date(data.daily.time[i] + "T12:00:00");
+    const dname = i === 0 ? "Heute" : d.toLocaleDateString('de-DE', { weekday: 'long' });
+    const dateStr = d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+    const code = data.daily.weathercode[i];
+    html += `
+      <div class="day-card">
+        <div class="dname">${dname}</div>
+        <div style="font-size:0.8rem;color:var(--muted)">${dateStr}</div>
+        <div class="dic">${iconFor(code)}</div>
+        <div style="font-size:0.85rem;color:var(--muted);min-height:1.2em">${labelFor(code)}</div>
+        <div class="drange"><span class="max">${Math.round(data.daily.temperature_2m_max[i])}°</span> / <span class="min">${Math.round(data.daily.temperature_2m_min[i])}°</span></div>
+        <div class="dprec">💧 ${data.daily.precipitation_probability_max[i]}% · ${data.daily.precipitation_sum[i]} mm · 🌬️ ${Math.round(data.daily.windspeed_10m_max[i])} km/h</div>
+      </div>
+    `;
+  }
+  html += '</div>';
+  document.getElementById('days3-content').innerHTML = html;
+}
+
+function render14Days(data) {
+  const days = Math.min(14, data.daily.time.length);
+  let rows = "";
+  for (let i = 0; i < days; i++) {
+    const d = new Date(data.daily.time[i] + "T12:00:00");
+    const dname = i === 0 ? "Heute" : d.toLocaleDateString('de-DE', { weekday: 'short' });
+    const dateStr = d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+    const code = data.daily.weathercode[i];
+    rows += `
+      <tr>
+        <td>${dname}, ${dateStr}</td>
+        <td>${iconFor(code)} ${labelFor(code)}</td>
+        <td><span class="max-t">${Math.round(data.daily.temperature_2m_max[i])}°C</span></td>
+        <td><span class="min-t">${Math.round(data.daily.temperature_2m_min[i])}°C</span></td>
+        <td>${data.daily.precipitation_probability_max[i]}%</td>
+        <td>${data.daily.precipitation_sum[i]} mm</td>
+        <td>${Math.round(data.daily.windspeed_10m_max[i])} km/h</td>
+      </tr>
+    `;
+  }
+
+  const html = `
+    <div class="table-scroll">
+      <table class="forecast14">
+        <thead>
+          <tr><th>Tag</th><th>Wetter</th><th>Max</th><th>Min</th><th>Regen&shy;wahrsch.</th><th>Niederschlag</th><th>Wind</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+  document.getElementById('days14-content').innerHTML = html;
+}
+
+async function loadWaterTemperature() {
+  try {
+    const [currentRes, histRes] = await Promise.all([
+      fetch(`https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/${WATER_STATION_UUID}/WT/currentmeasurement.json`),
+      fetch(`https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/${WATER_STATION_UUID}/WT/measurements.json?start=P30D`)
+    ]);
+    const current = await currentRes.json();
+    const history = await histRes.json();
+
+    const currentTime = new Date(current.timestamp).toLocaleString('de-DE', {
+      timeZone: TZ, weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+    });
+
+    const currentHtml = `
+      <div class="water-current">
+        <div class="wtemp">🌊 ${current.value.toFixed(1)}°C</div>
+        <div class="wmeta">Stand: ${currentTime} Uhr · Messstelle ${WATER_STATION_NAME} (Havel)</div>
+      </div>
+    `;
+
+    const chartSvg = renderWaterChart(history);
+
+    document.getElementById('water-content').innerHTML = `
+      ${currentHtml}
+      <div class="water-chart-wrap">${chartSvg}</div>
+      <div class="water-note">
+        Verlauf der letzten 30 Tage. Nächstgelegene PEGELONLINE-Messstelle mit Wassertemperatur-Erfassung ist ${WATER_STATION_NAME}
+        (ca. 17 km südwestlich der Zitadelle Spandau, selbe Havel). Direkt in Spandau wird keine Wassertemperatur gemessen.
+      </div>
+    `;
+  } catch (err) {
+    document.getElementById('water-content').innerHTML = `<div class="loading">Wassertemperatur konnte nicht geladen werden: ${err.message}</div>`;
+  }
+}
+
+function renderWaterChart(history) {
+  if (!history || !history.length) return "<div class='loading'>Keine Verlaufsdaten verfügbar.</div>";
+
+  const width = 900, height = 260, padL = 44, padR = 16, padT = 16, padB = 30;
+  const values = history.map(p => p.value);
+  const times = history.map(p => new Date(p.timestamp));
+
+  const minV = Math.min(...values), maxV = Math.max(...values);
+  const vPad = (maxV - minV) * 0.1 || 1;
+  const yMin = minV - vPad, yMax = maxV + vPad;
+
+  const x = i => padL + (i / (values.length - 1)) * (width - padL - padR);
+  const y = v => padT + (1 - (v - yMin) / (yMax - yMin)) * (height - padT - padB);
+
+  let path = "";
+  values.forEach((v, i) => {
+    path += (i === 0 ? "M" : "L") + x(i).toFixed(1) + "," + y(v).toFixed(1) + " ";
+  });
+
+  // Grid lines + Y labels (4 steps)
+  let gridLines = "", yLabels = "";
+  const steps = 4;
+  for (let s = 0; s <= steps; s++) {
+    const v = yMin + (s / steps) * (yMax - yMin);
+    const yy = y(v).toFixed(1);
+    gridLines += `<line x1="${padL}" y1="${yy}" x2="${width - padR}" y2="${yy}" stroke="#e0e0e0" stroke-width="1"/>`;
+    yLabels += `<text x="${padL - 8}" y="${Number(yy) + 4}" font-size="11" fill="#777" text-anchor="end">${v.toFixed(1)}°</text>`;
+  }
+
+  // X labels: ~6 evenly spaced dates
+  let xLabels = "";
+  const xTicks = 5;
+  for (let t = 0; t <= xTicks; t++) {
+    const i = Math.round((t / xTicks) * (values.length - 1));
+    const xx = x(i).toFixed(1);
+    const label = times[i].toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+    xLabels += `<text x="${xx}" y="${height - 8}" font-size="11" fill="#777" text-anchor="middle">${label}</text>`;
+  }
+
+  const lastX = x(values.length - 1).toFixed(1);
+  const lastY = y(values[values.length - 1]).toFixed(1);
+
+  return `
+    <svg class="water-chart" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
+      ${gridLines}
+      ${yLabels}
+      ${xLabels}
+      <path d="${path}" fill="none" stroke="#00843D" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${lastX}" cy="${lastY}" r="4" fill="#00843D"/>
+    </svg>
+  `;
+}
+
+loadWeather();
+loadWaterTemperature();
+</script>
+</body>
+</html>
