@@ -108,6 +108,39 @@
 
   .map-note a { color: var(--sky-blue); }
 
+  /* Photo */
+  .citadel-photo {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    display: block;
+  }
+
+  .photo-credit {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .photo-credit a { color: var(--sky-blue); }
+
+  /* Webcam */
+  .webcam-wrap iframe {
+    width: 100%;
+    height: 320px;
+    border: 0;
+    border-radius: 12px;
+    display: block;
+  }
+
+  .webcam-note {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
   /* Today */
   .today-current {
     display: flex;
@@ -288,6 +321,28 @@
     <div class="map-note">
       📍 Zitadelle Spandau · 52,5410° N, 13,2127° O ·
       <a href="https://www.openstreetmap.org/?mlat=52.5410&mlon=13.2127#map=15/52.5410/13.2127" target="_blank" rel="noopener">Größere Karte anzeigen</a>
+    </div>
+  </div>
+
+  <div class="card" id="photo-card">
+    <h2>Ansicht</h2>
+    <img class="citadel-photo" loading="lazy"
+      src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Aerial_image_of_Spandau_Citadel_%28view_from_the_southeast%29.jpg/1280px-Aerial_image_of_Spandau_Citadel_%28view_from_the_southeast%29.jpg"
+      alt="Luftaufnahme der Zitadelle Spandau von Südosten, umgeben vom Wassergraben und der Havel">
+    <div class="photo-credit">
+      Foto: Carsten Steger ·
+      <a href="https://commons.wikimedia.org/wiki/File:Aerial_image_of_Spandau_Citadel_(view_from_the_southeast).jpg" target="_blank" rel="noopener">CC BY-SA 4.0, via Wikimedia Commons</a>
+    </div>
+  </div>
+
+  <div class="card" id="webcam-card">
+    <h2>Live-Webcam aus der Region</h2>
+    <div class="webcam-wrap">
+      <iframe src="https://webcams.windy.com/webcams/public/embed/player?webcamId=1230040809&playerType=live&autoplay=true"
+        allow="autoplay" loading="lazy"></iframe>
+    </div>
+    <div class="webcam-note">
+      📹 Tegeler See, Blickrichtung Südost (ca. 5 km von der Zitadelle, selbes Havel-Gewässersystem) — Live-Eindruck aus der Region, nicht direkt von der Zitadelle. Quelle: Windy.com
     </div>
   </div>
 
